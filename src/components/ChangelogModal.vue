@@ -4,6 +4,15 @@ defineEmits<{ (e: 'close'): void }>()
 
 const entries = [
   {
+    version: '2.20.0',
+    date: '2026-12-09',
+    changes: [
+      'Custom — Secondary and Support units can now have a second stance card: switch on "Second stance" in Phase 4 (up to 2 stances, like Paz Vizsla or the Ewok Trappers)',
+      'Custom — both stance cards appear in the full profile view, the PDF/print layout and Browse once published',
+      'Custom — changing a unit to Primary after starting Phase 4 now correctly adds its second stance',
+    ],
+  },
+  {
     version: '2.19.0',
     date: '2026-06-08',
     changes: [
