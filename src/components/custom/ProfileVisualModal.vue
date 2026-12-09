@@ -56,7 +56,7 @@ const portraitRef = computed<PortraitOptions | null>(() => {
 const unitNameRef = computed(() => props.profile.frontCard?.name ?? '')
 const unitTitleRef = computed(() => props.profile.frontCard?.title ?? '')
 
-const isPrimary = computed(() => props.profile.frontCard?.unitType === 'Primary')
+const hasSecondStance = computed(() => stance2Ref.value !== null)
 
 // Canvas composables
 const { toDataURL: frontToDataURL, readyPromise: frontReady } = useCardCanvas(frontCanvasRef, frontCardRef, factionRef)
@@ -103,13 +103,13 @@ async function captureCards() {
       frontReady,
       abilitiesReady,
       stance1Ready,
-      isPrimary.value ? stance2Ready : Promise.resolve(),
+      hasSecondStance.value ? stance2Ready : Promise.resolve(),
     ])
 
     const front = frontToDataURL('image/jpeg')
     const abilities = abilitiesToDataURL('image/jpeg')
     const stance1 = stance1ToDataURL('image/jpeg')
-    const stance2 = isPrimary.value ? stance2ToDataURL('image/jpeg') : null
+    const stance2 = hasSecondStance.value ? stance2ToDataURL('image/jpeg') : null
     const thumbnail = extractPortraitThumbnail(stance1CanvasRef.value)
 
     const orderFront = await generateOrderCard(
@@ -188,7 +188,7 @@ function handlePublish() {
         <canvas ref="frontCanvasRef" :width="CANVAS_W" :height="CANVAS_H" />
         <canvas ref="abilitiesCanvasRef" :width="BACK_CANVAS_W" :height="BACK_CANVAS_H" />
         <canvas ref="stance1CanvasRef" :width="STANCE_CANVAS_W" :height="STANCE_CANVAS_H" />
-        <canvas v-if="isPrimary" ref="stance2CanvasRef" :width="STANCE_CANVAS_W" :height="STANCE_CANVAS_H" />
+        <canvas v-if="hasSecondStance" ref="stance2CanvasRef" :width="STANCE_CANVAS_W" :height="STANCE_CANVAS_H" />
       </div>
 
       <!-- Loading state -->

@@ -65,6 +65,7 @@ export const useHomebrewStore = defineStore(
       } else {
         Object.assign(profile.frontCard, data)
       }
+      if (data.unitType === 'Primary') addSecondStance(id)
       // Keep profile name in sync with frontCard name
       if (data.name !== undefined) {
         profile.name = data.name || 'New Profile'
@@ -144,6 +145,21 @@ export const useHomebrewStore = defineStore(
         portraitOffsetY: 0,
         portraitScale: 1.0,
       }
+      profile.updatedAt = new Date().toISOString()
+    }
+
+    // Primaries always carry two stances; Secondary / Support may opt into a second.
+    function addSecondStance(id: string): void {
+      const profile = profiles.value.find(p => p.id === id)
+      if (!profile?.stances || profile.stances.stance2 !== null) return
+      profile.stances.stance2 = { ...BLANK_STANCE, expertise: blankExpertiseTables() }
+      profile.updatedAt = new Date().toISOString()
+    }
+
+    function removeSecondStance(id: string): void {
+      const profile = profiles.value.find(p => p.id === id)
+      if (!profile?.stances || profile.frontCard?.unitType === 'Primary') return
+      profile.stances.stance2 = null
       profile.updatedAt = new Date().toISOString()
     }
 
@@ -266,6 +282,8 @@ function isFrontCardComplete(profile: HomebrewProfile): boolean {
       updateAbilities,
       initStances,
       updateStance,
+      addSecondStance,
+      removeSecondStance,
       updateStances,
       resetPhase,
       resetAll,
