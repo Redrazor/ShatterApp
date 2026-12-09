@@ -22,7 +22,7 @@
 | #1 | Cohesion-Aware Randomizer + Skirmish Build Mode | `[x]` **Done** | High | L | shipped **v2.18.0** | **0** — shipped PR #42 |
 | #2 | Landscape Lockout Override + Tablet Support | `[x]` **Done** | Medium | S | shipped **v2.15.3** | **0** — shipped PR #39 (2026-04-29) |
 | #3 | 2v2 Multiplayer Mode | `[x]` **Done** | Medium | XL | shipped **v2.19.0** | **0** — shipped PR #44 (server) + #45 (client) |
-| #5 | Second Stance for Secondary & Support (Custom Builder) | `[~]` In progress | Medium | S | v2.20.0 | PR open |
+| #5 | Second Stance for Secondary & Support (Custom Builder) | `[x]` **Done** | Medium | S | shipped **v2.20.0** | **0** — shipped PR #47 |
 
 > **Version re-point note:** the original targets (v2.16.0 / v2.17.0) were consumed by errata + new-unit releases instead. #1 and #3 are re-pointed to v2.18.0 / v2.19.0. #2 already shipped early in v2.15.3.
 
@@ -262,7 +262,7 @@ New socket events:
 
 ## #5 — Second Stance for Secondary & Support (Custom Builder)
 
-**Status:** `[~]` In progress — PR open on `feature/multi-stance-non-primary`
+**Status:** `[x]` **Done** — shipped **v2.20.0** (PR #47)
 **Priority:** Medium
 **Effort:** S
 **Target version:** v2.20.0
