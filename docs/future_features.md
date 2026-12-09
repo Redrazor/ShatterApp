@@ -22,6 +22,7 @@
 | #1 | Cohesion-Aware Randomizer + Skirmish Build Mode | `[x]` **Done** | High | L | shipped **v2.18.0** | **0** — shipped PR #42 |
 | #2 | Landscape Lockout Override + Tablet Support | `[x]` **Done** | Medium | S | shipped **v2.15.3** | **0** — shipped PR #39 (2026-04-29) |
 | #3 | 2v2 Multiplayer Mode | `[x]` **Done** | Medium | XL | shipped **v2.19.0** | **0** — shipped PR #44 (server) + #45 (client) |
+| #5 | Second Stance for Secondary & Support (Custom Builder) | `[~]` In progress | Medium | S | v2.20.0 | PR open |
 
 > **Version re-point note:** the original targets (v2.16.0 / v2.17.0) were consumed by errata + new-unit releases instead. #1 and #3 are re-pointed to v2.18.0 / v2.19.0. #2 already shipped early in v2.15.3.
 
@@ -256,3 +257,39 @@ New socket events:
 10. 1v1 mode flow is unchanged — no regression.
 
 </details>
+
+---
+
+## #5 — Second Stance for Secondary & Support (Custom Builder)
+
+**Status:** `[~]` In progress — PR open on `feature/multi-stance-non-primary`
+**Priority:** Medium
+**Effort:** S
+**Target version:** v2.20.0
+
+> **Short description:** Let homebrew **Secondary** and **Support** units carry an optional **second stance card**, capped at 2 like every official unit. Official precedent: Baze Malbus & Chirrut Îmwe, C-3PO & R2-D2, Ewok Trappers, Paz Vizsla and Wrecker & Omega all have a second stance.
+
+### Context
+`StancesData.stance2` was already `StanceData | null`, and the form, preview, print layout, visual modal and publish path already handled it. Only "is this a Primary?" checks blocked it (`CustomBuilder.vue` Stance 2 row, `ProfileVisualModal.vue` capture).
+
+### Recommended Approach (implemented)
+1. Store: `addSecondStance(id)` / `removeSecondStance(id)` in `homebrew.ts`. Primaries can't lose stance 2; switching a unit to Primary creates stance 2 if missing.
+2. Phase 4: a **Second stance** switch for Secondary / Support; the Stance 2 row and Stance / Stance 1 labels follow `stance2 !== null`. Turning off a titled stance 2 asks for confirmation.
+3. `ProfileVisualModal`: render and capture stance 2 whenever it exists.
+
+### Implementation Notes
+- **Back-compat:** no data shape change. Saved one-stance profiles load with the switch off; Primaries are unchanged.
+- **Bug fixed in passing:** changing unit type after Phase 4 started left stances inconsistent (Secondary → Primary showed a Stance 2 form whose edits were dropped; Primary → Secondary hid a stance 2 that still gated completeness).
+
+### Acceptance Criteria
+1. Primary: "2 stances (Primary unit)", no switch, both stance rows.
+2. Secondary: switch off, one row labelled "Stance" / "Stance Preview".
+3. Switch on (Secondary or Support): blank Stance 2 row with its own form, preview and insights; first row becomes "Stance 1".
+4. Stance 2 edits update its preview and leave Stance 1 unchanged.
+5. Switch off with a titled Stance 2 asks for confirmation (Cancel keeps, OK removes); a blank Stance 2 is removed without asking.
+6. Visual / print modal shows both stance cards for a two-stance Support, one for a one-stance unit.
+7. With the switch on, an untitled Stance 2 keeps Phase 4 incomplete.
+8. Profiles saved before this change open unchanged.
+9. Secondary → Primary after Phase 4 started creates an editable Stance 2.
+10. Primary with a titled Stance 2 → Support keeps it, switch on, removable.
+11. A published two-stance Support shows both stance images (Flip) in Browse.

@@ -144,6 +144,19 @@ function handleStanceUpdate(which: 1 | 2, patch: Partial<StanceData>) {
   store.updateStance(props.profileId, which, patch)
 }
 
+const hasSecondStance = computed(() => !!profile.value?.stances?.stance2)
+
+function handleSecondStanceToggle() {
+  if (!hasSecondStance.value) {
+    store.addSecondStance(props.profileId)
+    return
+  }
+  const title = profile.value?.stances?.stance2?.title.trim()
+  if (!title || confirm(`Remove the second stance "${title}"?`)) {
+    store.removeSecondStance(props.profileId)
+  }
+}
+
 function handlePortraitUpdate(offsetX: number, offsetY: number, scale: number) {
   store.updateStances(props.profileId, { portraitOffsetX: offsetX, portraitOffsetY: offsetY, portraitScale: scale })
 }
@@ -408,9 +421,27 @@ function handleStartOver() {
     >
       <h2 class="text-xs font-semibold text-sw-text/40 uppercase tracking-wider">Phase 4 — Stances</h2>
 
-      <p class="text-[11px] text-sw-text/40">
-        {{ profile.frontCard?.unitType === 'Primary' ? '2 stances (Primary unit)' : '1 stance (Secondary / Support unit)' }}
+      <p v-if="profile.frontCard?.unitType === 'Primary'" class="text-[11px] text-sw-text/40">
+        2 stances (Primary unit)
       </p>
+      <label v-else class="flex items-center gap-2 cursor-pointer select-none group w-fit">
+        <button
+          type="button"
+          role="switch"
+          :aria-checked="hasSecondStance"
+          class="relative h-4 w-7 rounded-full transition-colors shrink-0"
+          :class="hasSecondStance ? 'bg-sw-gold' : 'bg-sw-dark border border-sw-gold/20'"
+          @click="handleSecondStanceToggle"
+        >
+          <span
+            class="absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all duration-200"
+            :class="hasSecondStance ? 'right-0.5' : 'left-0.5'"
+          />
+        </button>
+        <span class="text-[11px] text-sw-text/40 group-hover:text-sw-text/60 transition-colors">
+          Second stance ({{ hasSecondStance ? '2 stances' : '1 stance' }})
+        </span>
+      </label>
 
       <!-- Stance 1 row: form left, card + insights right -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -424,14 +455,14 @@ function handleStartOver() {
         />
         <div class="space-y-4">
           <p class="text-xs text-sw-text/40 text-center">
-            {{ profile.frontCard?.unitType === 'Primary' ? 'Stance 1 Preview' : 'Stance Preview' }}
+            {{ hasSecondStance ? 'Stance 1 Preview' : 'Stance Preview' }}
           </p>
           <StanceCardPreview
             :stance-data="profile.stances?.stance1 ?? null"
             :faction="faction"
             :unit-name="profile.frontCard?.name ?? ''"
             :unit-title="profile.frontCard?.title ?? ''"
-            :label="profile.frontCard?.unitType === 'Primary' ? 'Stance 1 Preview' : 'Stance Preview'"
+            :label="hasSecondStance ? 'Stance 1 Preview' : 'Stance Preview'"
             :portrait-image-data="profile.frontCard?.imageData ?? null"
             :portrait-offset-x="profile.stances?.portraitOffsetX ?? 0"
             :portrait-offset-y="profile.stances?.portraitOffsetY ?? 0"
@@ -446,11 +477,11 @@ function handleStartOver() {
         </div>
       </div>
 
-      <!-- Stance 2 row (Primary only) -->
-      <div v-if="profile.frontCard?.unitType === 'Primary'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t border-sw-gold/10">
+      <!-- Stance 2 row -->
+      <div v-if="hasSecondStance" class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t border-sw-gold/10">
         <StancesForm
           :stances="profile.stances"
-          :unit-type="profile.frontCard.unitType"
+          :unit-type="profile.frontCard?.unitType ?? 'Primary'"
           :which="2"
           :portrait-image-data="profile.frontCard?.imageData ?? null"
           @update-stance="handleStanceUpdate"
@@ -473,7 +504,7 @@ function handleStartOver() {
             v-if="settingsStore.showStatsInsights && profile.stances?.stance2"
             :stance-data="profile.stances.stance2"
             :characters="charactersStore.characters"
-            :unit-type="profile.frontCard.unitType"
+            :unit-type="profile.frontCard?.unitType ?? 'Primary'"
           />
         </div>
       </div>

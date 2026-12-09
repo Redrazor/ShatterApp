@@ -363,4 +363,93 @@ describe('useHomebrewStore', () => {
       expect(store.getProfileStatus(store.profiles[0])).toBe('complete')
     })
   })
+
+  describe('second stance', () => {
+    function setup(unitType: 'Primary' | 'Secondary' | 'Support') {
+      const store = useHomebrewStore()
+      const p = store.addProfile('Test')
+      store.updateFrontCard(p.id, { unitType })
+      store.initStances(p.id)
+      return { store, id: p.id, profile: () => store.profiles[0] }
+    }
+
+    it('Secondary and Support start with one stance', () => {
+      expect(setup('Secondary').profile().stances!.stance2).toBeNull()
+      setActivePinia(createPinia())
+      expect(setup('Support').profile().stances!.stance2).toBeNull()
+    })
+
+    it('addSecondStance gives a Support a blank second stance with its own expertise', () => {
+      const { store, id, profile } = setup('Support')
+      store.addSecondStance(id)
+      const { stance1, stance2 } = profile().stances!
+      expect(stance2).not.toBeNull()
+      expect(stance2!.title).toBe('')
+      expect(stance2!.expertise!.ranged.color).toBe('blue')
+      expect(stance2!.expertise).not.toBe(stance1.expertise)
+    })
+
+    it('addSecondStance does not overwrite an existing second stance', () => {
+      const { store, id, profile } = setup('Secondary')
+      store.addSecondStance(id)
+      store.updateStance(id, 2, { title: 'DEFENSIVE' })
+      store.addSecondStance(id)
+      expect(profile().stances!.stance2!.title).toBe('DEFENSIVE')
+    })
+
+    it('addSecondStance is a no-op before stances are initialised', () => {
+      const store = useHomebrewStore()
+      const p = store.addProfile('Test')
+      store.updateFrontCard(p.id, { unitType: 'Secondary' })
+      store.addSecondStance(p.id)
+      expect(store.profiles[0].stances).toBeNull()
+    })
+
+    it('updateStance writes to the second stance once added', () => {
+      const { store, id, profile } = setup('Secondary')
+      store.updateStance(id, 2, { title: 'IGNORED' })
+      expect(profile().stances!.stance2).toBeNull()
+      store.addSecondStance(id)
+      store.updateStance(id, 2, { title: 'DEFENSIVE', meleeAttack: 5 })
+      expect(profile().stances!.stance2).toMatchObject({ title: 'DEFENSIVE', meleeAttack: 5 })
+    })
+
+    it('removeSecondStance clears the second stance of a Secondary', () => {
+      const { store, id, profile } = setup('Secondary')
+      store.addSecondStance(id)
+      store.removeSecondStance(id)
+      expect(profile().stances!.stance2).toBeNull()
+    })
+
+    it('removeSecondStance never removes a Primary second stance', () => {
+      const { store, id, profile } = setup('Primary')
+      store.removeSecondStance(id)
+      expect(profile().stances!.stance2).not.toBeNull()
+    })
+
+    it('completeness requires a titled second stance only when one exists', () => {
+      const { store, id, profile } = setup('Support')
+      store.updateStance(id, 1, { title: 'AGGRESSIVE' })
+      expect(store.isStancesComplete(profile())).toBe(true)
+      store.addSecondStance(id)
+      expect(store.isStancesComplete(profile())).toBe(false)
+      store.updateStance(id, 2, { title: 'DEFENSIVE' })
+      expect(store.isStancesComplete(profile())).toBe(true)
+      store.removeSecondStance(id)
+      expect(store.isStancesComplete(profile())).toBe(true)
+    })
+
+    it('switching a one-stance unit to Primary creates the second stance', () => {
+      const { store, id, profile } = setup('Secondary')
+      store.updateFrontCard(id, { unitType: 'Primary' })
+      expect(profile().stances!.stance2).not.toBeNull()
+    })
+
+    it('switching a Primary to Support keeps its second stance', () => {
+      const { store, id, profile } = setup('Primary')
+      store.updateStance(id, 2, { title: 'DEFENSIVE' })
+      store.updateFrontCard(id, { unitType: 'Support' })
+      expect(profile().stances!.stance2!.title).toBe('DEFENSIVE')
+    })
+  })
 })

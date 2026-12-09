@@ -279,7 +279,7 @@ export interface StanceData {
 
 export interface StancesData {
   stance1: StanceData
-  stance2: StanceData | null  // null for Secondary / Support (only 1 stance)
+  stance2: StanceData | null  // always set for Primary; optional second stance for Secondary / Support
   portraitOffsetX: number    // shared portrait crop: -0.5 to 0.5
   portraitOffsetY: number
   portraitScale: number      // 1.0 = fill circle, up to 3.0

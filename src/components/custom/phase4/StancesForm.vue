@@ -115,7 +115,7 @@ function onUpdateExpertise(which: 1 | 2, key: keyof ExpertiseTables, section: Ex
       <!-- Header -->
       <div class="overflow-hidden rounded-t-2xl px-5 pt-4 pb-0">
         <p class="text-xs font-bold uppercase tracking-widest text-sw-gold/60 mb-3">
-          {{ which === 1 ? (unitType === 'Primary' ? 'Stance 1' : 'Stance') : 'Stance 2' }}
+          {{ which === 1 ? (stances?.stance2 ? 'Stance 1' : 'Stance') : 'Stance 2' }}
         </p>
 
         <!-- Main tab bar -->
