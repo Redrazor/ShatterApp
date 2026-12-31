@@ -1141,6 +1141,42 @@
     "storeLink": ""
   },
   {
+    "id": 55,
+    "name": "Secure the Future Squad Pack",
+    "swp": "SWP82",
+    "number": "82",
+    "era": "New Republic",
+    "thumbnail": "",
+    "mainImage": "",
+    "images": [],
+    "models": [
+      "Baylan Skoll",
+      "Shin Hati, Eager Apprentice",
+      "HK-87 Assassin Droids"
+    ],
+    "description": "From the Ahsoka series: former Jedi turned mercenary Baylan Skoll and his apprentice Shin Hati, backed by HK-87 assassin droids, hunt for the path to Grand Admiral Thrawn.",
+    "assemblyUrl": "",
+    "storeLink": "https://store.asmodee.com/products/star-wars-shatterpoint-secure-the-future-squad-pack"
+  },
+  {
+    "id": 56,
+    "name": "My Loyalty, My Life Squad Pack",
+    "swp": "SWP83",
+    "number": "83",
+    "era": "New Republic",
+    "thumbnail": "",
+    "mainImage": "",
+    "images": [],
+    "models": [
+      "Morgan Elsbeth",
+      "Enoch, Captain of the Guard",
+      "Night Troopers"
+    ],
+    "description": "From the Ahsoka series: Nightsister Morgan Elsbeth and Enoch, Thrawn's Captain of the Guard, lead a squad of Night Troopers in their bid to bring the Grand Admiral back.",
+    "assemblyUrl": "",
+    "storeLink": "https://store.asmodee.com/products/star-wars-shatterpoint-my-loyalty-my-life-squad-pack"
+  },
+  {
     "id": 46,
     "name": "Dice Pack",
     "swp": "SWP99",
